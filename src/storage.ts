@@ -22,3 +22,22 @@ export function saveSignCache(cache: Omit<SignCache, "updatedAt">): SignCache {
   Storage.set(CACHE_KEY, next, SHARED)
   return next
 }
+
+// 最近一次自动运行记录，用于排查“自动化到底跑没跑”
+export interface RunLog {
+  at: number
+  ok: boolean
+  text: string
+}
+
+const RUN_LOG_KEY = "smart.companion.v1.runLog"
+
+export function loadRunLog(): RunLog | null {
+  const value = Storage.get<RunLog>(RUN_LOG_KEY, SHARED)
+  if (!value || typeof value.at !== "number") return null
+  return value
+}
+
+export function saveRunLog(log: Omit<RunLog, "at"> & { at?: number }): void {
+  Storage.set(RUN_LOG_KEY, { at: log.at ?? Date.now(), ok: log.ok, text: log.text }, SHARED)
+}
