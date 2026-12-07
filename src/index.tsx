@@ -20,7 +20,7 @@ import {
 } from "scripting"
 import { ConnectionPage } from "./connection-page"
 import {
-  checkin,
+  ensureCheckin,
   fetchPoints,
   fetchProfile,
   fetchSignCalendar,
@@ -31,7 +31,7 @@ import {
   type SmartProfile,
 } from "./smart-client"
 import { hasUsableSession, loadSession, saveSession, type SmartSession } from "./session-vault"
-import { saveSignCache } from "./storage"
+import { loadRunLog, saveSignCache, type RunLog } from "./storage"
 
 const ACCENT = "#0F0F0F"
 const GREEN = "#30D158"
@@ -113,6 +113,7 @@ export function MainPage() {
   const [signInfo, setSignInfo] = useState<SignInfo | null>(null)
   const [points, setPoints] = useState<number | null>(null)
   const [calendar, setCalendar] = useState<SignCalendar | null>(null)
+  const [runLog, setRunLog] = useState<RunLog | null>(loadRunLog())
   const [loading, setLoading] = useState(false)
   const [signing, setSigning] = useState(false)
   const [message, setMessage] = useState("")
@@ -151,15 +152,19 @@ export function MainPage() {
       setSignInfo(nextSign)
       setPoints(nextPoints)
       setCalendar(nextCalendar)
+      setRunLog(loadRunLog())
 
       // 打开即签到：未签到且令牌有效时自动提交，避免手动点
       let finalSign = nextSign
       if (nextSign && !isSignedOn(nextSign)) {
         try {
-          finalSign = await checkin(current)
+          const result = await ensureCheckin(current)
+          finalSign = result.info
           setSignInfo(finalSign)
-          setSignMessage("已自动签到")
-          void fetchSignCalendar(current).then(setCalendar).catch(() => {})
+          if (result.justSigned) {
+            setSignMessage("已自动签到")
+            void fetchSignCalendar(current).then(setCalendar).catch(() => {})
+          }
         } catch {
           // 自动签到失败时保留只读状态
         }
@@ -200,9 +205,10 @@ export function MainPage() {
     setSigning(true)
     setSignMessage("")
     try {
-      const info = await checkin(current)
+      const result = await ensureCheckin(current)
+      const info = result.info
       setSignInfo(info)
-      setSignMessage("签到成功")
+      setSignMessage(result.justSigned ? "签到成功" : "今天已签到")
       void fetchSignCalendar(current).then(setCalendar).catch(() => {})
       saveSignCache({
         signCount: info.signCount,
@@ -284,6 +290,14 @@ export function MainPage() {
           />
           <Row icon="flame" title="连续" value={signInfo ? `${signInfo.signCount} 天` : "--"} />
           <Row icon="star" title="积分" value={points !== null ? String(points) : "--"} />
+          <Row
+            icon="clock.arrow.circlepath"
+            title="上次自动运行"
+            value={runLog
+              ? `${new Date(runLog.at).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })} · ${runLog.ok ? "成功" : "失败"}`
+              : "无记录"}
+            tint={runLog ? (runLog.ok ? GREEN : "#FF453A") : undefined}
+          />
           {session && !signedToday ? (
             <HStack spacing={10} padding={{ vertical: 6 }}>
               <Button
