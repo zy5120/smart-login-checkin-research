@@ -367,6 +367,17 @@ export function MainPage() {
             </HStack>
           </Section>
         ) : null}
+
+        <Section>
+          <Text
+            font="caption2"
+            foregroundStyle="tertiaryLabel"
+            frame={{ maxWidth: Infinity }}
+            multilineTextAlignment="center"
+          >
+            © 2026 厦门硬骨头 · 仅供个人学习
+          </Text>
+        </Section>
       </List>
     </NavigationStack>
   )
