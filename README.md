@@ -29,11 +29,15 @@
 
 ## 一键安装
 
-1. 下载 [`smart.scripting`](./smart.scripting)
-2. 用 **Scripting App** 打开它（文件 App 里点开 → 共享 → Scripting）
-3. 按提示安装，即可在脚本列表看到「smart 小助手」
+**方式一（推荐）**：复制下面这段地址，到 Safari 地址栏打开，会自动弹出 Scripting 的安装确认：
 
-也可以手动把 `src/` 目录复制到 `scripts/Smart Companion/`。
+```
+scripting://import_scripts?urls=%5B%22https%3A%2F%2Fraw.githubusercontent.com%2Fzy5120%2Fsmart-login-checkin-research%2Fmain%2Fsmart.scripting%22%5D
+```
+
+**方式二**：下载 [`smart.scripting`](./smart.scripting)，在 Scripting 里用「导入脚本」（不是「导入模块」）。
+
+**方式三**：手动把 `src/` 目录复制到 `scripts/Smart Companion/`。
 
 ## 快速结论
 
