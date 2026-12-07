@@ -30,6 +30,8 @@ declare const Dialog: {
   alert(options: { title?: string; message: string }): Promise<void>
 }
 
+declare const Safari: { openURL(url: string): Promise<boolean> }
+
 function errorMessage(error: unknown): string {
   const code = error instanceof Error ? error.message : String(error)
   const serverMessage = (error as { serverMessage?: unknown } | null)?.serverMessage
@@ -133,6 +135,25 @@ export function ConnectionPage({ showClose = false }: { showClose?: boolean } = 
     }
   }
 
+  const addFriend = async () => {
+    const wechatId = "PikachuYuu"
+    try {
+      await Pasteboard.setString(wechatId)
+      const opened = await Safari.openURL("weixin://")
+      if (!opened) {
+        await Dialog.alert({
+          title: "微信号已复制",
+          message: `已复制 ${wechatId}，打开微信搜索添加即可。`,
+        })
+      }
+    } catch {
+      await Dialog.alert({
+        title: "微信号已复制",
+        message: `已复制 ${wechatId}，打开微信搜索添加即可。`,
+      })
+    }
+  }
+
   return (
     <List
       navigationTitle={session ? "账号" : "登录 smart 账号"}
@@ -222,6 +243,23 @@ export function ConnectionPage({ showClose = false }: { showClose?: boolean } = 
           ) : null}
         </>
       )}
+
+      <Section>
+        <VStack alignment="leading" spacing={8} padding={{ vertical: 6 }}>
+          <HStack spacing={6}>
+            <Image systemName="text.bubble.fill" font="caption" foregroundStyle="#FF9F0A" />
+            <Text font="subheadline" fontWeight="semibold">法律咨询 · 密友群</Text>
+          </HStack>
+          <Text font="caption" foregroundStyle="secondaryLabel">
+            遇到法律问题？欢迎加微信一起聊，加入快乐聊天群。
+          </Text>
+          <HStack>
+            <Text font="caption" fontWeight="medium">微信号 PikachuYuu</Text>
+            <Spacer />
+          </HStack>
+          <Button title="复制微信号并打开微信" action={addFriend} />
+        </VStack>
+      </Section>
     </List>
   )
 }
