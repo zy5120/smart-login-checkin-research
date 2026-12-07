@@ -1,17 +1,8 @@
 // 快捷指令 / 自动化入口：全程后台，不弹任何界面，结果用本地通知汇报
 import { Intent, Notification, Script } from "scripting"
-import { checkin, fetchPoints, fetchSignStatus, refreshSessionToken, type SignInfo } from "./smart-client"
+import { ensureCheckin, fetchPoints, refreshSessionToken, type SignInfo } from "./smart-client"
 import { hasUsableSession, loadSession, saveSession } from "./session-vault"
-import { saveSignCache } from "./storage"
-
-function beijingDateKey(ts: number): string {
-  const date = new Date(ts + 8 * 3600_000)
-  return `${date.getUTCFullYear()}-${date.getUTCMonth() + 1}-${date.getUTCDate()}`
-}
-
-function signedToday(info: SignInfo): boolean {
-  return info.signTime ? beijingDateKey(info.signTime) === beijingDateKey(Date.now()) : false
-}
+import { saveSignCache, saveRunLog } from "./storage"
 
 function pointsText(points: number | null): string {
   return points === null ? "积分 --" : `${points} 积分`
@@ -57,6 +48,7 @@ async function run() {
       saveSession(session)
     } catch {
       const detail = "登录已过期，请打开「smart 小助手」重新登录后再运行。"
+      saveRunLog({ ok: false, text: detail })
       await notify(`❌ ${detail}`)
       Script.exit(Intent.text(`❌ ${detail}`))
       return
@@ -64,9 +56,7 @@ async function run() {
   }
 
   try {
-    const status = await fetchSignStatus(session)
-    const already = signedToday(status)
-    const info = already ? status : await checkin(session)
+    const { info, justSigned } = await ensureCheckin(session)
     const points = await fetchPoints(session).catch(() => null)
 
     saveSignCache({
@@ -76,12 +66,14 @@ async function run() {
       userName: session.userName,
     })
 
-    const head = already ? "✅ 今天已经签到过了" : "🎉 签到成功"
+    const head = justSigned ? "🎉 签到成功" : "✅ 今天已经签到过了"
     const summary = `连续 ${info.signCount} 天 · ${pointsText(points)}`
+    saveRunLog({ ok: true, text: justSigned ? "签到成功" : "已签到" })
     await notify(`${head}  ${summary}`)
     Script.exit(Intent.text(`${head}\n\n连续签到：第 ${info.signCount} 天\n${pointsText(points)}`))
   } catch (error) {
     const detail = failureText(error)
+    saveRunLog({ ok: false, text: detail })
     await notify(`❌ 签到失败：${detail}`)
     Script.exit(Intent.text(`❌ 签到失败\n${detail}`))
   }
