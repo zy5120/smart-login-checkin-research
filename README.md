@@ -27,6 +27,14 @@
 - [06 · 抓包环境](./docs/06-抓包环境.md)
 - [src · 完整源码](./src/)（Scripting 项目，可直接运行）
 
+## 一键安装
+
+1. 下载 [`smart.scripting`](./smart.scripting)
+2. 用 **Scripting App** 打开它（文件 App 里点开 → 共享 → Scripting）
+3. 按提示安装，即可在脚本列表看到「smart 小助手」
+
+也可以手动把 `src/` 目录复制到 `scripts/Smart Companion/`。
+
 ## 快速结论
 
 1. **登录**：手机号 + 短信验证码，接口免签名；发码前有腾讯防水墙（TCaptcha，`aid=197725465`）。
