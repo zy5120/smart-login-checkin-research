@@ -31,7 +31,7 @@
 
 1. **登录**：手机号 + 短信验证码，接口免签名；发码前有腾讯防水墙（TCaptcha，`aid=197725465`）。
 2. **令牌**：`access_token` / `id_token` 均 1 小时；**refresh_token 可静默续期**，登录中心 `login/refresh`。
-3. **签到**：`?newSign=1` 幂等，`content` 非空表示本次真的签到了。
+3. **签到**：真正的签到是 `POST /api/signs/v2?newSign=1`（空 body）；`GET ?newSign=1` 只读状态。已签到时 POST 返回 `code:"400" 签到失败`。
 4. **积分**：`POST /api/signs/supplement/sign/statistics` 的 `pointsBalance`。
 5. **自动化**：Scripting `intent.tsx` 可被快捷指令后台调用，完成签到后发本地通知。
 
