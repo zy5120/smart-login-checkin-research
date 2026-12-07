@@ -238,6 +238,32 @@ export interface SmartProfile {
   fansCount?: number
 }
 
+// —— 签到包装：先查状态，未签才 POST；返回是否“本次真的签了” ——
+function beijingDayKey(ts: number): string {
+  const date = new Date(ts + 8 * 3600_000)
+  return `${date.getUTCFullYear()}-${date.getUTCMonth() + 1}-${date.getUTCDate()}`
+}
+
+export function isSignedToday(info: SignInfo | null): boolean {
+  if (!info?.signTime) return false
+  return beijingDayKey(info.signTime) === beijingDayKey(Date.now())
+}
+
+// 已签到时 POST v2 会返回 400「签到失败」，需要回查状态区分“已签”与真失败
+export async function ensureCheckin(session: SmartSession): Promise<{ info: SignInfo; justSigned: boolean }> {
+  const status = await fetchSignStatus(session)
+  if (isSignedToday(status)) return { info: status, justSigned: false }
+
+  try {
+    const info = await checkin(session)
+    return { info, justSigned: true }
+  } catch (error) {
+    const again = await fetchSignStatus(session).catch(() => null)
+    if (isSignedToday(again) && again) return { info: again, justSigned: false }
+    throw error
+  }
+}
+
 // —— 账号资料 ——
 export async function fetchProfile(session: SmartSession): Promise<SmartProfile> {
   const value = await requestJSON<{ code?: unknown; data?: Record<string, unknown> }>(
@@ -269,14 +295,27 @@ export async function fetchSignStatus(session: SmartSession): Promise<SignInfo> 
   return requestSignInfo(`${SA2C_API}/api/signs/${session.userId}`, session, "sign status", "SIGN_STATUS_REJECTED")
 }
 
-// —— 执行签到（newSign=1；当天已签到时服务端会直接返回当前状态）——
+// —— 执行签到（POS `POST /api/signs/v2?newSign=1`，空 body）——
+// 注意：`GET /api/signs/{userId}?newSign=1` 只是读状态，不会真的签到。
 export async function checkin(session: SmartSession): Promise<SignInfo> {
-  return requestSignInfo(
-    `${SA2C_API}/api/signs/${session.userId}?newSign=1`,
-    session,
+  const value = await requestJSON<{ code?: unknown; result?: Record<string, unknown>; message?: unknown }>(
+    `${SA2C_API}/api/signs/v2?newSign=1`,
+    { method: "POST", headers: authHeaders(session) },
     "checkin",
-    "CHECKIN_REJECTED",
   )
+  if (String(value.code) !== "200" || !value.result) {
+    const error = new Error("CHECKIN_REJECTED") as Error & { serverMessage?: string }
+    const message = serverMessageOf(value)
+    if (message) error.serverMessage = message
+    throw error
+  }
+  const result = value.result
+  return {
+    signCount: Number(result.signCount ?? 0),
+    signTime: typeof result.signTime === "number" ? result.signTime : undefined,
+    content: typeof result.content === "string" ? result.content : undefined,
+    totalIntegral: typeof result.totalIntegral === "number" ? result.totalIntegral : undefined,
+  }
 }
 
 export interface SignCalendar {
