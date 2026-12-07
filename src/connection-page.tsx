@@ -22,6 +22,7 @@ import {
 import { presentCaptcha } from "./captcha"
 import { loadSettings, saveSettings } from "./settings"
 import { loadSession, removeSession, saveSession, type SmartSession } from "./session-vault"
+import { saveSignCache } from "./storage"
 
 const ACCENT = "#0F0F0F"
 
@@ -119,6 +120,8 @@ export function ConnectionPage({ showClose = false }: { showClose?: boolean } = 
       }
       const finalSession: SmartSession = { ...created, userName }
       saveSession(finalSession)
+      // 切换账号时清掉旧账号的签到缓存，避免首页/组件串号
+      saveSignCache({ signCount: 0, signTime: undefined, points: null, userName })
       saveSettings({ savedPhone: mobile })
       setSession(finalSession)
       setStatus(`登录成功${userName ? `，${userName}` : ""}`)
