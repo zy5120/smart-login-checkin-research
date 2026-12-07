@@ -1,0 +1,30 @@
+{
+  "remoteResource" : null,
+  "localizedNames" : {
+    "zh-Hans" : "smart 小助手"
+  },
+  "iconImage" : null,
+  "runInApp" : false,
+  "version" : "0.2.0",
+  "name" : "Smart Companion",
+  "author" : {
+    "name" : "厦门硬骨头",
+    "email" : null,
+    "homepage" : null
+  },
+  "description" : "A smart daily check-in widget.",
+  "contributors" : [
+
+  ],
+  "remoteDefinitionId" : null,
+  "icon" : "calendar.badge.checkmark",
+  "localizedDescriptions" : {
+    "zh-Hans" : "smart 签到助手：每日签到、连续天数、积分与桌面小组件"
+  },
+  "entry" : "index.tsx",
+  "intentInputTypes" : [
+    "texts"
+  ],
+  "color" : "#0F0F0F",
+  "permissions" : null
+}
