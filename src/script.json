@@ -1,5 +1,8 @@
 {
-  "remoteResource" : null,
+  "remoteResource" : {
+    "url" : "https://raw.githubusercontent.com/zy5120/smart-login-checkin-research/main/smart.scripting",
+    "autoUpdateInterval" : 86400
+  },
   "localizedNames" : {
     "zh-Hans" : "smart 小助手"
   },
