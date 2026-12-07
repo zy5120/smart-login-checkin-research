@@ -35,6 +35,11 @@
 4. **积分**：`POST /api/signs/supplement/sign/statistics` 的 `pointsBalance`。
 5. **自动化**：Scripting `intent.tsx` 可被快捷指令后台调用，完成签到后发本地通知。
 
+## 交流
+
+- 法律咨询 / 密友群：微信 **PikachuYuu**，欢迎加好友一起聊。
+- 遇到问题或有改进建议，也欢迎提 Issue。
+
 ## 免责声明
 
 本项目仅用于学习交流，所有接口均来自作者本人账号的合法抓包。请遵守当地法律法规与 smart 用户协议，风险自负。
