@@ -248,10 +248,10 @@ export function ConnectionPage({ showClose = false }: { showClose?: boolean } = 
         <VStack alignment="leading" spacing={8} padding={{ vertical: 6 }}>
           <HStack spacing={6}>
             <Image systemName="text.bubble.fill" font="caption" foregroundStyle="#FF9F0A" />
-            <Text font="subheadline" fontWeight="semibold">法律咨询 · 密友群</Text>
+            <Text font="subheadline" fontWeight="semibold">Smart 密友群</Text>
           </HStack>
           <Text font="caption" foregroundStyle="secondaryLabel">
-            遇到法律问题？欢迎加微信一起聊，加入快乐聊天群。
+            法律咨询 · 用车交流，欢迎加微信一起加入快乐聊天群。
           </Text>
           <HStack>
             <Text font="caption" fontWeight="medium">微信号 PikachuYuu</Text>
